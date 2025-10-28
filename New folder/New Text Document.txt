@@ -1,0 +1,158 @@
+... existing code ...
+// Delivery Report
+function generateDeliveryReport(startDate, endDate, container) {
+    const filteredDeliveries = deliveries.filter(delivery => {
+        const deliveryDate = delivery.startTime ? delivery.startTime.split('T')[0] : '';
+        return deliveryDate >= startDate && deliveryDate <= endDate;
+    });
+    const totalDeliveries = filteredDeliveries.length;
+    const inTransit = filteredDeliveries.filter(d => d.status === 'in_transit').length;
+    const completed = filteredDeliveries.filter(d => d.status === 'delivered').length;
+
+    container.innerHTML = `
+        <h2>Delivery Report (${startDate} to ${endDate})</h2>
+        <div class="report-summary">
+            <div class="report-stat">
+                <h3>Total Deliveries</h3>
+                <p>${totalDeliveries}</p>
+            </div>
+            <div class="report-stat">
+                <h3>In Transit</h3>
+                <p>${inTransit}</p>
+            </div>
+            <div class="report-stat">
+                <h3>Completed</h3>
+                <p>${completed}</p>
+            </div>
+        </div>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Delivery ID</th>
+                    <th>Order ID</th>
+                    <th>Driver</th>
+                    <th>Status</th>
+                    <th>Start Time</th>
+                    <th>Estimated Delivery</th>
+                </tr>
+            </thead>
+            <tbody>
+                ${filteredDeliveries.map(delivery => `
+                    <tr>
+                        <td>${delivery.id}</td>
+                        <td>${delivery.orderId}</td>
+                        <td>${delivery.driverName || ''}</td>
+                        <td>${delivery.status.replace('_', ' ')}</td>
+                        <td>${delivery.startTime ? new Date(delivery.startTime).toLocaleString() : ''}</td>
+                        <td>${delivery.estimatedDelivery ? new Date(delivery.estimatedDelivery).toLocaleString() : ''}</td>
+                    </tr>
+                `).join('')}
+            </tbody>
+        </table>
+    `;
+}
+
+// Customer Report
+function generateCustomerReport(container) {
+    const totalCustomers = customers.length;
+    const activeCustomers = customers.filter(c => c.status === 'active').length;
+    const premiumCustomers = customers.filter(c => c.status === 'premium').length;
+    const inactiveCustomers = customers.filter(c => c.status === 'inactive').length;
+
+    container.innerHTML = `
+        <h2>Customer Report</h2>
+        <div class="report-summary">
+            <div class="report-stat">
+                <h3>Total Customers</h3>
+                <p>${totalCustomers}</p>
+            </div>
+            <div class="report-stat">
+                <h3>Active</h3>
+                <p>${activeCustomers}</p>
+            </div>
+            <div class="report-stat">
+                <h3>Premium</h3>
+                <p>${premiumCustomers}</p>
+            </div>
+            <div class="report-stat">
+                <h3>Inactive</h3>
+                <p>${inactiveCustomers}</p>
+            </div>
+        </div>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Status</th>
+                    <th>Orders</th>
+                    <th>Total Spent</th>
+                </tr>
+            </thead>
+            <tbody>
+                ${customers.map(customer => `
+                    <tr>
+                        <td>${customer.name}</td>
+                        <td>${customer.email}</td>
+                        <td>${customer.phone}</td>
+                        <td>${customer.status}</td>
+                        <td>${customer.orders}</td>
+                        <td>KSH ${customer.totalSpent.toLocaleString()}</td>
+                    </tr>
+                `).join('')}
+            </tbody>
+        </table>
+    `;
+}
+
+// Inventory Report
+function generateInventoryReport(container) {
+    const totalProducts = products.length;
+    const lowStock = products.filter(p => p.stock !== undefined && p.stock <= 10).length;
+    const outOfStock = products.filter(p => p.stock !== undefined && p.stock === 0).length;
+    const totalValue = products.reduce((sum, p) => sum + ((p.stock || 0) * (p.price || 0)), 0);
+
+    container.innerHTML = `
+        <h2>Inventory Report</h2>
+        <div class="report-summary">
+            <div class="report-stat">
+                <h3>Total Products</h3>
+                <p>${totalProducts}</p>
+            </div>
+            <div class="report-stat">
+                <h3>Low Stock (&le; 10)</h3>
+                <p>${lowStock}</p>
+            </div>
+            <div class="report-stat">
+                <h3>Out of Stock</h3>
+                <p>${outOfStock}</p>
+            </div>
+            <div class="report-stat">
+                <h3>Total Value</h3>
+                <p>KSH ${totalValue.toLocaleString()}</p>
+            </div>
+        </div>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Category</th>
+                    <th>Stock</th>
+                    <th>Price (KSH)</th>
+                </tr>
+            </thead>
+            <tbody>
+                ${products.map(product => `
+                    <tr>
+                        <td>${product.name || ''}</td>
+                        <td>${product.category || ''}</td>
+                        <td>${product.stock !== undefined ? product.stock : ''}</td>
+                        <td>${product.price !== undefined ? 'KSH ' + product.price.toLocaleString() : ''}</td>
+                    </tr>
+                `).join('')}
+            </tbody>
+        </table>
+    `;
+}
+// ... existing code ...

@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AquaFlow Admin Dashboard</title>
+    <link rel="stylesheet" href="admin-styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Admin Navigation -->
+    <nav class="admin-navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-tint"></i>
+                <span>AquaFlow Admin</span>
+            </div>
+            <div class="nav-user">
+                <span id="adminName">Admin User</span>
+                <button class="btn btn-logout" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Sidebar -->
+    <div class="admin-container">
+        <aside class="sidebar">
+            <ul class="sidebar-menu">
+                <li class="active">
+                    <a href="#dashboard" onclick="showSection('dashboard')">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#orders" onclick="showSection('orders')">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span>Orders</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#deliveries" onclick="showSection('deliveries')">
+                        <i class="fas fa-truck"></i>
+                        <span>Deliveries</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#inventory" onclick="showSection('inventory')">
+                        <i class="fas fa-boxes"></i>
+                        <span>Inventory</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#customers" onclick="showSection('customers')">
+                        <i class="fas fa-users"></i>
+                        <span>Customers</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#staff" onclick="showSection('staff')">
+                        <i class="fas fa-user-tie"></i>
+                        <span>Staff</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#reports" onclick="showSection('reports')">
+                        <i class="fas fa-chart-bar"></i>
+                        <span>Reports</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#settings" onclick="showSection('settings')">
+                        <i class="fas fa-cog"></i>
+                        <span>Settings</span>
+                    </a>
+                </li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Dashboard Section -->
+            <section id="dashboard" class="content-section active">
+                <div class="section-header">
+                    <h1>Dashboard Overview</h1>
+                    <p>Real-time insights into your water delivery business</p>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-shopping-cart"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3>Total Orders</h3>
+                            <p id="totalOrders">0</p>
+                            <span class="stat-change positive">+12% from last month</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-truck"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3>Active Deliveries</h3>
+                            <p id="activeDeliveries">0</p>
+                            <span class="stat-change positive">+5 today</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3>Total Customers</h3>
+                            <p id="totalCustomers">0</p>
+                            <span class="stat-change positive">+8 new this week</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-money-bill-wave"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3>Revenue (KSH)</h3>
+                            <p id="totalRevenue">0</p>
+                            <span class="stat-change positive">+15% from last month</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Row -->
+                <div class="charts-row">
+                    <div class="chart-card">
+                        <h3>Sales Overview</h3>
+                        <canvas id="salesChart"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <h3>Top Products</h3>
+                        <canvas id="productsChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="activity-section">
+                    <h3>Recent Activity</h3>
+                    <div class="activity-list" id="recentActivity">
+                        <!-- Activity items will be loaded here -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Orders Section -->
+            <section id="orders" class="content-section">
+                <div class="section-header">
+                    <h1>Order Management</h1>
+                    <div class="header-actions">
+                        <button class="btn btn-primary" onclick="exportOrders()">
+                            <i class="fas fa-download"></i> Export
+                        </button>
+                        <button class="btn btn-secondary" onclick="refreshOrders()">
+                            <i class="fas fa-sync"></i> Refresh
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Order Filters -->
+                <div class="filters-bar">
+                    <select id="orderStatusFilter" onchange="filterOrders()">
+                        <option value="all">All Status</option>
+                        <option value="pending">Pending</option>
+                        <option value="confirmed">Confirmed</option>
+                        <option value="processing">Processing</option>
+                        <option value="out_for_delivery">Out for Delivery</option>
+                        <option value="delivered">Delivered</option>
+                        <option value="cancelled">Cancelled</option>
+                    </select>
+                    <input type="date" id="orderDateFilter" onchange="filterOrders()">
+                    <input type="text" id="orderSearch" placeholder="Search orders..." onkeyup="filterOrders()">
+                </div>
+
+                <!-- Orders Table -->
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Customer</th>
+                                <th>Items</th>
+                                <th>Total (KSH)</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ordersTableBody">
+                            <!-- Orders will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Deliveries Section -->
+            <section id="deliveries" class="content-section">
+                <div class="section-header">
+                    <h1>Delivery Management</h1>
+                    <div class="header-actions">
+                        <button class="btn btn-primary" onclick="assignDelivery()">
+                            <i class="fas fa-plus"></i> Assign Delivery
+                        </button>
+                        <button class="btn btn-secondary" onclick="refreshDeliveries()">
+                            <i class="fas fa-sync"></i> Refresh
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Delivery Map View -->
+                <div class="delivery-map">
+                    <div class="map-container">
+                        <div class="map-placeholder">
+                            <i class="fas fa-map-marked-alt"></i>
+                            <h3>Live Delivery Tracking</h3>
+                            <p>Real-time location tracking for active deliveries</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Active Deliveries -->
+                <div class="deliveries-grid" id="activeDeliveriesGrid">
+                    <!-- Active deliveries will be loaded here -->
+                </div>
+            </section>
+
+            <!-- Inventory Section -->
+            <section id="inventory" class="content-section">
+                <div class="section-header">
+                    <h1>Inventory Management</h1>
+                    <div class="header-actions">
+                        <button class="btn btn-primary" onclick="addProduct()">
+                            <i class="fas fa-plus"></i> Add Product
+                        </button>
+                        <button class="btn btn-secondary" onclick="exportInventory()">
+                            <i class="fas fa-download"></i> Export
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Inventory Stats -->
+                <div class="inventory-stats">
+                    <div class="stat-item">
+                        <h4>Low Stock Items</h4>
+                        <p id="lowStockCount">0</p>
+                    </div>
+                    <div class="stat-item">
+                        <h4>Out of Stock</h4>
+                        <p id="outOfStockCount">0</p>
+                    </div>
+                    <div class="stat-item">
+                        <h4>Total Value</h4>
+                        <p id="inventoryValue">KSH 0</p>
+                    </div>
+                </div>
+
+                <!-- Inventory Table -->
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Category</th>
+                                <th>Stock</th>
+                                <th>Price (KSH)</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inventoryTableBody">
+                            <!-- Inventory items will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Customers Section -->
+            <section id="customers" class="content-section">
+                <div class="section-header">
+                    <h1>Customer Management</h1>
+                    <div class="header-actions">
+                        <button class="btn btn-primary" onclick="exportCustomers()">
+                            <i class="fas fa-download"></i> Export
+                        </button>
+                        <button class="btn btn-secondary" onclick="refreshCustomers()">
+                            <i class="fas fa-sync"></i> Refresh
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Customer Search -->
+                <div class="search-bar">
+                    <input type="text" id="customerSearch" placeholder="Search customers..." onkeyup="filterCustomers()">
+                    <select id="customerFilter" onchange="filterCustomers()">
+                        <option value="all">All Customers</option>
+                        <option value="active">Active</option>
+                        <option value="inactive">Inactive</option>
+                        <option value="premium">Premium</option>
+                    </select>
+                </div>
+
+                <!-- Customers Table -->
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Address</th>
+                                <th>Orders</th>
+                                <th>Total Spent</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="customersTableBody">
+                            <!-- Customers will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Staff Section -->
+            <section id="staff" class="content-section">
+                <div class="section-header">
+                    <h1>Staff Management</h1>
+                    <div class="header-actions">
+                        <button class="btn btn-primary" onclick="addStaff()">
+                            <i class="fas fa-plus"></i> Add Staff
+                        </button>
+                        <button class="btn btn-secondary" onclick="refreshStaff()">
+                            <i class="fas fa-sync"></i> Refresh
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Staff Grid -->
+                <div class="staff-grid" id="staffGrid">
+                    <!-- Staff members will be loaded here -->
+                </div>
+            </section>
+
+            <!-- Reports Section -->
+            <section id="reports" class="content-section">
+                <div class="section-header">
+                    <h1>Reports & Analytics</h1>
+                    <div class="header-actions">
+                        <button class="btn btn-primary" onclick="generateReport()">
+                            <i class="fas fa-file-alt"></i> Generate Report
+                        </button>
+                        <button class="btn btn-secondary" onclick="exportReport()">
+                            <i class="fas fa-download"></i> Export
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Report Filters -->
+                <div class="report-filters">
+                    <select id="reportType">
+                        <option value="sales">Sales Report</option>
+                        <option value="delivery">Delivery Report</option>
+                        <option value="customer">Customer Report</option>
+                        <option value="inventory">Inventory Report</option>
+                    </select>
+                    <input type="date" id="reportStartDate">
+                    <input type="date" id="reportEndDate">
+                    <button class="btn btn-primary" onclick="generateReport()">Generate</button>
+                </div>
+
+                <!-- Report Content -->
+                <div class="report-content" id="reportContent">
+                    <!-- Report will be generated here -->
+                </div>
+            </section>
+
+            <!-- Settings Section -->
+            <section id="settings" class="content-section">
+                <div class="section-header">
+                    <h1>System Settings</h1>
+                </div>
+
+                <div class="settings-grid">
+                    <div class="settings-card">
+                        <h3>General Settings</h3>
+                        <form id="generalSettings">
+                            <div class="form-group">
+                                <label>Company Name</label>
+                                <input type="text" value="AquaFlow" id="companyName">
+                            </div>
+                            <div class="form-group">
+                                <label>Contact Email</label>
+                                <input type="email" value="admin@aquaflow.com" id="contactEmail">
+                            </div>
+                            <div class="form-group">
+                                <label>Phone Number</label>
+                                <input type="tel" value="+254 700 000 000" id="contactPhone">
+                            </div>
+                            <button type="submit" class="btn btn-primary">Save Changes</button>
+                        </form>
+                    </div>
+
+                    <div class="settings-card">
+                        <h3>Delivery Settings</h3>
+                        <form id="deliverySettings">
+                            <div class="form-group">
+                                <label>Delivery Fee (KSH)</label>
+                                <input type="number" value="200" id="deliveryFee">
+                            </div>
+                            <div class="form-group">
+                                <label>Free Delivery Threshold (KSH)</label>
+                                <input type="number" value="2000" id="freeDeliveryThreshold">
+                            </div>
+                            <div class="form-group">
+                                <label>Delivery Time (hours)</label>
+                                <input type="number" value="24" id="deliveryTime">
+                            </div>
+                            <button type="submit" class="btn btn-primary">Save Changes</button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <div id="orderModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Order Details</h2>
+            <div id="orderDetails">
+                <!-- Order details will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <div id="deliveryModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Assign Delivery</h2>
+            <form id="deliveryForm">
+                <div class="form-group">
+                    <label>Order ID</label>
+                    <input type="text" id="deliveryOrderId" required>
+                </div>
+                <div class="form-group">
+                    <label>Driver</label>
+                    <select id="deliveryDriver" required>
+                        <option value="">Select Driver</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Vehicle</label>
+                    <select id="deliveryVehicle" required>
+                        <option value="">Select Vehicle</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Estimated Delivery Time</label>
+                    <input type="datetime-local" id="deliveryTime" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Assign Delivery</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Product Modal -->
+    <div id="editProductModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeEditProductModal()">&times;</span>
+            <h2>Edit Product</h2>
+            <form id="editProductForm">
+                <input type="hidden" id="editProductId">
+                <div class="form-group">
+                    <label for="editProductName">Name</label>
+                    <input type="text" id="editProductName" required>
+                </div>
+                <div class="form-group">
+                    <label for="editProductCategory">Category</label>
+                    <select id="editProductCategory" required>
+                        <option value="bottled">Bottled Water</option>
+                        <option value="dispenser">Dispenser</option>
+                        <option value="accessories">Accessories</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="editProductPrice">Price (KSH)</label>
+                    <input type="number" id="editProductPrice" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label for="editProductStock">Stock</label>
+                    <input type="number" id="editProductStock" min="0" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Save Changes</button>
+            </form>
+        </div>
+    </div>
+    <!-- End Edit Product Modal -->
+
+    <!-- Add Staff Modal -->
+    <div id="addStaffModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeAddStaffModal()">&times;</span>
+            <h2>Add Staff Member</h2>
+            <form id="addStaffForm">
+                <div class="form-group">
+                    <label for="addStaffName">Name</label>
+                    <input type="text" id="addStaffName" required>
+                </div>
+                <div class="form-group">
+                    <label for="addStaffRole">Role</label>
+                    <select id="addStaffRole" required>
+                        <option value="Delivery Driver">Delivery Driver</option>
+                        <option value="Customer Service">Customer Service</option>
+                        <option value="Warehouse Manager">Warehouse Manager</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="addStaffEmail">Email</label>
+                    <input type="email" id="addStaffEmail" required>
+                </div>
+                <div class="form-group">
+                    <label for="addStaffPhone">Phone</label>
+                    <input type="tel" id="addStaffPhone" required>
+                </div>
+                <div class="form-group">
+                    <label for="addStaffVehicle">Vehicle (optional)</label>
+                    <input type="text" id="addStaffVehicle">
+                </div>
+                <div class="form-group">
+                    <label for="addStaffStatus">Status</label>
+                    <select id="addStaffStatus" required>
+                        <option value="active">Active</option>
+                        <option value="inactive">Inactive</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary">Add Staff</button>
+            </form>
+        </div>
+    </div>
+    <!-- End Add Staff Modal -->
+
+    <script src="admin-script.js"></script>
+</body>
+</html> 
